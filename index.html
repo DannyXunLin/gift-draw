@@ -161,7 +161,6 @@ function render(){
 /* 寫籤 */
 $('#kp').innerHTML=[...ZY].map(c=>`<button type="button" data-k="${c}">${c}</button>`).join('')+'<button type="button" class="wide" data-k="⌫">刪除</button>';
 $('#kp').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const z=$('#zy');z.value=k==='⌫'?z.value.slice(0,-1):(z.value+k).slice(0,12)};
-$('#nm').value=ls.get('gd-name');
 $('#wf').onsubmit=async e=>{e.preventDefault();
   const n=$('#nm').value.trim(),z=$('#zy').value.replace(/\s/g,''),h=$('#hn').value.trim(),p=$('#pn').value.trim(),er=$('#werr');
   if(!n)return er.textContent='請填名字';
@@ -172,7 +171,7 @@ $('#wf').onsubmit=async e=>{e.preventDefault();
   const r=await api({a:'add',n,z,h,p});
   $('#wbtn').disabled=false;$('#wbtn').textContent='投進籤筒';
   if(!r.ok)return er.textContent=msg(r);
-  ls.set('gd-name',n);$('#zy').value='';$('#hn').value='';$('#pn').value='';
+  ls.set('gd-name',n);$('#wf').reset();
   shake();toast('已投進籤筒，記得你的暗號');refresh();
 };
 
@@ -182,7 +181,7 @@ $('#rmBtn').onclick=async()=>{const b=$('#rmBtn'),er=$('#werr'),n=$('#nm').value
   b.dataset.sure='';b.textContent='收回中…';
   const r=await api({a:'remove',n,p});b.textContent='不想參加了？填上名字和暗號，按這裡收回你的籤';
   if(!r.ok)return er.textContent=msg(r);
-  er.textContent='';$('#pn').value='';toast('已收回「'+n+'」的籤');refresh();
+  er.textContent='';$('#wf').reset();if(ls.get('gd-name')===n)ls.del('gd-name');toast('已收回「'+n+'」的籤');refresh();
 };
 
 /* 看籤 */
@@ -206,7 +205,7 @@ async function loadResult(){const r=await api({a:'result'});if(!r.ok)return;
   $('#rows').innerHTML=r.pairs.map(x=>`<div class="row">${esc(x.a)} 抽到 <b>${esc(x.b)}</b> 的籤：${esc(x.z)}（${esc(x.h)}）</div>`).join('')}
 /* 主辦人 */
 const ACT={lock:['開始抽籤','開始後就不能再加人或改籤'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','馬上重抽一次，原本的結果作廢，大家要重新看自己的籤'],reset:['全部清空','所有籤都會刪掉，沒辦法復原']};
-$('#ak').value=ls.get('gd-admin');
+ls.del('gd-admin');
 $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,er=$('#aerr'),k=$('#ak').value;
   if(!k)return er.textContent='請輸入主辦人密碼';
   if(act==='lock'&&info.names.length<3)return er.textContent='至少要 3 個人才能抽籤';
@@ -215,8 +214,8 @@ $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)re
   b.dataset.sure='';b.textContent=b.dataset.label;b.disabled=true;
   const r=await api({a:act,k});b.disabled=false;
   if(!r.ok)return er.textContent=msg(r);
-  er.textContent='';ls.set('gd-admin',k);
-  if(act==='reset')ls.del('gd-slip');
+  er.textContent='';
+  if(act==='reset'){ls.del('gd-slip');ls.del('gd-name');$('#wf').reset()}
   if(act==='lock'||act==='redraw')shake();
   toast(ACT[act][0]+'完成');await refresh();if(act==='reveal')loadResult();
 };
