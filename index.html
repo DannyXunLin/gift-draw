@@ -68,6 +68,7 @@ details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:3
     <label>4 位數暗號（看籤用，自己記好）<input id="pn" inputmode="numeric" maxlength="4" type="password" placeholder="0824"></label>
     <p class="err" id="werr" role="alert"></p>
     <button class="btn" id="wbtn">投進籤筒</button>
+    <button type="button" class="link" id="rmBtn">不想參加了？填上名字和暗號，按這裡收回你的籤</button>
   </form>
 </section>
 
@@ -160,6 +161,15 @@ $('#wf').onsubmit=async e=>{e.preventDefault();
   if(!r.ok)return er.textContent=msg(r);
   ls.set('gd-name',n);$('#zy').value='';$('#hn').value='';$('#pn').value='';
   shake();toast('已投進籤筒，記得你的暗號');refresh();
+};
+
+$('#rmBtn').onclick=async()=>{const b=$('#rmBtn'),er=$('#werr'),n=$('#nm').value.trim(),p=$('#pn').value.trim();
+  if(!n||!/^\d{4}$/.test(p))return er.textContent='請在上面填你的名字和 4 位數暗號';
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`確定收回「${n}」的籤？再按一次`;return}
+  b.dataset.sure='';b.textContent='收回中…';
+  const r=await api({a:'remove',n,p});b.textContent='不想參加了？填上名字和暗號，按這裡收回你的籤';
+  if(!r.ok)return er.textContent=msg(r);
+  er.textContent='';$('#pn').value='';toast('已收回「'+n+'」的籤');refresh();
 };
 
 /* 開始抽籤 */
