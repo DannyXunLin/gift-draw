@@ -103,7 +103,7 @@ details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:3
     <p class="err" id="aerr" role="alert"></p>
     <button type="button" class="btn" data-act="lock">開始抽籤</button>
     <button type="button" class="btn" data-act="reveal">揭曉誰抽到誰</button>
-    <button type="button" class="btn ghost" data-act="redraw">重新抽籤（保留大家寫的籤）</button>
+    <button type="button" class="btn ghost" data-act="redraw">重新抽籤</button>
     <button type="button" class="btn ghost" data-act="reset">全部清空，重新開始</button>
   </form>
 </details>
@@ -116,7 +116,7 @@ const API='https://script.google.com/macros/s/AKfycbyaqZc0wcTvCobcFh8uipD5NqMd_q
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ZY='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
-const ERR={admin:'主辦人密碼不對',bad:'資料格式不對，請再檢查一次',taken:'這個名字已經有人用了。是你的話請輸入原本的暗號',locked:'已經開始抽籤，不能再加人或修改',few:'至少要 3 個人才能抽籤',pin:'名字或暗號不對',notyet:'還沒到這一步',missing:'找不到這支籤，請聯絡大家'};
+const ERR={admin:'主辦人密碼不對',already:'已經抽過了，要重抽請按「重新抽籤」',bad:'資料格式不對，請再檢查一次',taken:'這個名字已經有人用了。是你的話請輸入原本的暗號',locked:'已經開始抽籤，不能再加人或修改',few:'至少要 3 個人才能抽籤',pin:'名字或暗號不對',notyet:'還沒到這一步',missing:'找不到這支籤，請聯絡大家'};
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3000)}
 async function api(params){
@@ -149,6 +149,8 @@ function render(){
   $('#secWrite').hidden=info.locked;$('#secPool').hidden=false;
   $('#names').innerHTML=n?info.names.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="mute">還沒有人投籤。</span>';
   $('#waitNote').hidden=info.locked;
+  const ab=a=>document.querySelector('#af [data-act='+a+']');
+  ab('lock').hidden=info.locked;ab('reveal').hidden=!info.locked||info.revealed;ab('redraw').hidden=!info.locked;
   $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.revealed;if(!info.revealed)$('#rows').innerHTML='';
   if(info.locked){const sel=$('#mname'),cur=sel.value||ls.get('gd-name');
     sel.innerHTML='<option value="">選你的名字</option>'+info.names.map(x=>`<option>${esc(x)}</option>`).join('');
@@ -191,10 +193,10 @@ $('#mf').onsubmit=async e=>{e.preventDefault();const er=$('#merr'),n=$('#mname')
   const r=await api({a:'mine',n,p});
   $('#mbtn').disabled=false;$('#mbtn').textContent='看我的籤';
   if(!r.ok)return er.textContent=msg(r);
-  $('#mpin').value='';ls.set('gd-name',n);ls.set('gd-slip',JSON.stringify({n,z:r.z,h:r.h,api:API}));showSlip();
+  $('#mpin').value='';ls.set('gd-name',n);ls.set('gd-slip',JSON.stringify({n,z:r.z,h:r.h,api:API,at:info.at}));showSlip();
 };
 function showSlip(){let o=null;try{o=JSON.parse(ls.get('gd-slip'))}catch(e){}
-  if(!o||o.api!==API||!info.names.includes(o.n)||(pickName&&$('#mname').value!==o.n)){$('#mine').innerHTML='';return}
+  if(!o||o.api!==API||o.at!==info.at||!info.names.includes(o.n)||(pickName&&$('#mname').value!==o.n)){$('#mine').innerHTML='';return}
   $('#mine').innerHTML=`<div class="slip" role="region" aria-label="你抽到的籤"><div class="mute" style="margin-bottom:8px">${esc(o.n)} 要準備的禮物</div><div class="z">${esc(o.z)}</div><div class="h">提示：${esc(o.h)}</div></div>
   <p class="mute" style="text-align:center;margin-top:12px">是誰的籤，交換那天才揭曉。這支籤已記在這支手機上。</p>`;
 }
@@ -203,7 +205,7 @@ function showSlip(){let o=null;try{o=JSON.parse(ls.get('gd-slip'))}catch(e){}
 async function loadResult(){const r=await api({a:'result'});if(!r.ok)return;
   $('#rows').innerHTML=r.pairs.map(x=>`<div class="row">${esc(x.a)} 抽到 <b>${esc(x.b)}</b> 的籤：${esc(x.z)}（${esc(x.h)}）</div>`).join('')}
 /* 主辦人 */
-const ACT={lock:['開始抽籤','開始後就不能再加人或改籤'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','大家寫的籤會保留，原本的結果作廢'],reset:['全部清空','所有籤都會刪掉，沒辦法復原']};
+const ACT={lock:['開始抽籤','開始後就不能再加人或改籤'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','馬上重抽一次，原本的結果作廢，大家要重新看自己的籤'],reset:['全部清空','所有籤都會刪掉，沒辦法復原']};
 $('#ak').value=ls.get('gd-admin');
 $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,er=$('#aerr'),k=$('#ak').value;
   if(!k)return er.textContent='請輸入主辦人密碼';
@@ -214,8 +216,8 @@ $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)re
   const r=await api({a:act,k});b.disabled=false;
   if(!r.ok)return er.textContent=msg(r);
   er.textContent='';ls.set('gd-admin',k);
-  if(act==='reset'||act==='redraw')ls.del('gd-slip');
-  if(act==='lock')shake();
+  if(act==='reset')ls.del('gd-slip');
+  if(act==='lock'||act==='redraw')shake();
   toast(ACT[act][0]+'完成');await refresh();if(act==='reveal')loadResult();
 };
 

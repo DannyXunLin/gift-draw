@@ -34,7 +34,7 @@ function check(q) {
 function handle(q) {
   if (q.a === 'info') {
     const s = state();
-    return { ok: true, names: slips().map(x => x.n), locked: !!s.locked, revealed: !!s.revealed };
+    return { ok: true, names: slips().map(x => x.n), locked: !!s.locked, revealed: !!s.revealed, at: s.at || 0 };
   }
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -59,10 +59,10 @@ function handle(q) {
     }
     if (['lock', 'reveal', 'redraw', 'reset', 'admin'].indexOf(q.a) >= 0 && !isAdmin(q)) return { ok: false, err: 'admin' };
     if (q.a === 'admin') return { ok: true };
-    if (q.a === 'redraw') { P.deleteProperty('state'); return { ok: true }; }
     if (q.a === 'reset') { P.deleteAllProperties(); return { ok: true }; }
-    if (q.a === 'lock') {
-      if (s.locked) return { ok: true };
+    if (q.a === 'lock' || q.a === 'redraw') {
+      if (q.a === 'lock' && s.locked) return { ok: false, err: 'already' };
+      if (q.a === 'redraw' && !s.locked) return { ok: false, err: 'notyet' };
       const L = slips(), n = L.length;
       if (n < 3) return { ok: false, err: 'few' };
       let perm;
