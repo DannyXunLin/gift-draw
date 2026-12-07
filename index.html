@@ -214,7 +214,7 @@ $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)re
   b.dataset.sure='';b.textContent=b.dataset.label;b.disabled=true;
   const r=await api({a:act,k});b.disabled=false;
   if(!r.ok)return er.textContent=msg(r);
-  er.textContent='';
+  er.textContent='';$('#ak').value='';
   if(act==='reset'){ls.del('gd-slip');ls.del('gd-name');$('#wf').reset()}
   if(act==='lock'||act==='redraw')shake();
   toast(ACT[act][0]+'完成');await refresh();if(act==='reveal')loadResult();
