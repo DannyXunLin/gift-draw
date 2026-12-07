@@ -69,7 +69,7 @@ function handle(q) {
       do {
         perm = L.map((_, i) => i);
         for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
-      } while (perm.some((x, i) => x === i));
+      } while (perm.some((x, i) => x === i) || (q.a === 'redraw' && s.pairs && L.every((x, i) => s.pairs[x.n] === L[perm[i]].n)));
       const pairs = {};
       L.forEach((x, i) => { pairs[x.n] = L[perm[i]].n; });
       P.setProperty('state', enc({ locked: true, revealed: false, pairs: pairs, at: Date.now() }));
