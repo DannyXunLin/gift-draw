@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交換禮物抽籤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170809);--ink:light-dark(#2a0f10,#fbeee8);--mute:light-dark(#7a5a5a,#c7a9a6);--red:#c4161c;--red2:light-dark(#c4161c,#ff5a5f);--gold:#f5b301;--paper:light-dark(#fff4dc,#2b1a12);--line:light-dark(#ead7b5,#4a3226);--card:light-dark(#fff,#211012);--field:light-dark(#fffaf0,#1c0d0e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 max(4vw,16px)}
+h2{font-size:22px;line-height:1.25;margin:0 0 6px;font-weight:900}
+p{margin:0 0 12px}.mute{color:var(--mute);font-size:14px}
+button,input,select{font:inherit;font-size:16px}
+.btn{min-height:50px;padding:0 22px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{background:var(--red);color:#fff;text-align:center;padding:18px 16px 22px}
+.top svg{width:min(130px,36vw);height:auto;display:block;margin:0 auto}
+.top h1{font-size:clamp(30px,8vw,42px);line-height:1.05;margin:6px 0 4px;font-weight:900}
+.top p{margin:0;opacity:.92;font-size:15px}
+.shake{animation:shake .9s ease-in-out 2}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.sec{padding:24px 0;border-bottom:1px solid var(--line)}
+form{display:grid;gap:12px;margin-top:12px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}
+input,select{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+#zy{font-size:22px;letter-spacing:.2em}
+details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:6px}
+.kp button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.kp .wide{grid-column:span 2;font-size:14px}
+.err{color:var(--red2);font-weight:700;margin:0;min-height:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chip{padding:4px 14px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-weight:700}
+.note{padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:15px}
+.slip{margin:16px auto 0;width:min(220px,75%);background:var(--paper);border:2px solid var(--red);border-radius:6px;padding:20px 14px 24px;text-align:center;box-shadow:0 10px 24px rgba(120,20,20,.18);animation:pull .6s ease-out}
+.slip .z{font-size:44px;font-weight:900;letter-spacing:.18em;color:var(--red2);writing-mode:vertical-rl;margin:0 auto 12px;line-height:1.2}
+.slip .h{font-size:18px;font-weight:700}
+@keyframes pull{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.rows{display:grid;gap:8px;margin-top:12px}
+.row{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.row b{color:var(--red2);letter-spacing:.12em}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;cursor:pointer;padding:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;z-index:10;max-width:90vw}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg id="pot" viewBox="0 0 220 210" role="img" aria-label="籤筒"></svg>
+  <h1>交換禮物抽籤</h1>
+  <p id="status">讀取中…</p>
+</header>
+
+<main class="wrap">
+<section class="sec" id="secWrite" hidden>
+  <h2>寫你的籤</h2>
+  <p class="mute">用注音字首寫想要的東西，例如想要香水就寫 <b style="color:var(--red2)">ㄒㄕ</b>，提示「出門用得到」。寫錯了用同樣的名字和暗號再送一次就會蓋掉。</p>
+  <form id="wf" autocomplete="off" novalidate>
+    <label>名字<input id="nm" maxlength="20" placeholder="小美"></label>
+    <label>想要的東西（注音字首）<input id="zy" maxlength="12" placeholder="ㄒㄕ"></label>
+    <details class="kpw"><summary>沒有注音鍵盤？點這裡</summary><div class="kp" id="kp"></div></details>
+    <label>提示<input id="hn" maxlength="40" placeholder="出門用得到"></label>
+    <label>4 位數暗號（看籤用，自己記好）<input id="pn" inputmode="numeric" maxlength="4" type="password" placeholder="0824"></label>
+    <p class="err" id="werr" role="alert"></p>
+    <button class="btn" id="wbtn">投進籤筒</button>
+  </form>
+</section>
+
+<section class="sec" id="secPool" hidden>
+  <h2>已經投籤的人</h2>
+  <div class="chips" id="names"></div>
+  <div id="lockBox" style="margin-top:18px">
+    <p class="mute">人都到齊了，任何一個人按下面的按鈕就會開始抽籤。抽完就不能再加人。</p>
+    <button class="btn ghost" id="lockBtn">人到齊了，開始抽籤</button>
+  </div>
+</section>
+
+<section class="sec" id="secMine" hidden>
+  <h2>看你抽到的籤</h2>
+  <form id="mf" novalidate>
+    <label>我是<select id="mname"></select></label>
+    <label>暗號<input id="mpin" inputmode="numeric" maxlength="4" type="password"></label>
+    <p class="err" id="merr" role="alert"></p>
+    <button class="btn" id="mbtn">看我的籤</button>
+  </form>
+  <div id="mine"></div>
+</section>
+
+<section class="sec" id="secRev" hidden>
+  <h2 id="revTitle">交換日：揭曉</h2>
+  <button class="link" id="revBtn">交換那天再按：揭曉誰抽到誰</button>
+  <div class="rows" id="rows"></div>
+</section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbyaqZc0wcTvCobcFh8uipD5NqMd_qqapURraf61Lq9IMOXKzGyGzxJmYoPzXC2GtfL9MA/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ZY='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
+const ERR={bad:'資料格式不對，請再檢查一次',taken:'這個名字已經有人用了。是你的話請輸入原本的暗號',locked:'已經開始抽籤，不能再加人或修改',few:'至少要 3 個人才能抽籤',pin:'名字或暗號不對',notyet:'還沒到這一步',missing:'找不到這支籤，請聯絡大家'};
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3000)}
+async function api(params){
+  const u=API+'?'+new URLSearchParams({...params,_:Date.now()});
+  try{const r=await fetch(u,{cache:'no-store'});return await r.json()}catch(e){return{ok:false,err:'net'}}
+}
+const msg=r=>r.err==='net'?'連線失敗，請檢查網路再試一次':(ERR[r.err]||'發生錯誤：'+r.err);
+
+function pot(k){k=Math.min(k,14);let s='';
+  for(let i=0;i<k;i++){const a=k<2?0:-20+40*i/(k-1),h=70+(i*37)%22;
+    s+=`<g transform="rotate(${a.toFixed(1)} 110 160)"><rect x="104" y="${110-h}" width="12" height="${h+60}" rx="2" fill="#fff4dc" stroke="#d9c39a"/><rect x="104" y="${110-h}" width="12" height="16" rx="2" fill="#e0262d"/></g>`}
+  $('#pot').innerHTML=`<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#c98a00"/><stop offset=".35" stop-color="#ffd257"/><stop offset=".7" stop-color="#f5b301"/><stop offset="1" stop-color="#a86f00"/></linearGradient></defs>
+  <ellipse cx="110" cy="200" rx="62" ry="8" fill="rgba(0,0,0,.25)"/><ellipse cx="110" cy="104" rx="50" ry="12" fill="#7a4d00"/>${s}
+  <path d="M60 104v86a50 12 0 0 0 100 0v-86a50 12 0 0 1-100 0z" fill="url(#tg)"/>
+  <path d="M60 128a50 12 0 0 0 100 0M60 172a50 12 0 0 0 100 0" fill="none" stroke="#8a5a00" stroke-width="3"/>
+  <text x="110" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="#c4161c" font-family="Noto Sans TC,sans-serif">籤</text>`}
+const shake=()=>{const s=$('#pot');s.classList.remove('shake');s.getBoundingClientRect();s.classList.add('shake')};
+
+let info={names:[],locked:false,revealed:false},loaded=false;
+async function refresh(){
+  const r=await api({a:'info'});
+  if(!r.ok){if(!loaded)$('#status').textContent=msg(r);return}
+  info=r;loaded=true;render();
+  if(info.revealed&&!$('#rows').innerHTML)loadResult();
+}
+function render(){
+  const n=info.names.length;pot(n);
+  $('#status').textContent=info.revealed?'已經揭曉了！':info.locked?`抽好了！共 ${n} 人，輸入暗號看你的籤`:`目前 ${n} 人投籤，寫完就會自動存起來`;
+  $('#secWrite').hidden=info.locked;$('#secPool').hidden=false;
+  $('#names').innerHTML=n?info.names.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="mute">還沒有人投籤。</span>';
+  $('#lockBox').hidden=info.locked;$('#lockBtn').disabled=n<3;
+  $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.locked;
+  if(info.locked){const sel=$('#mname'),cur=sel.value||ls.get('gd-name');
+    sel.innerHTML='<option value="">選你的名字</option>'+info.names.map(x=>`<option>${esc(x)}</option>`).join('');
+    if(info.names.includes(cur))sel.value=cur;showSlip()}
+  $('#revBtn').hidden=info.revealed;$('#revTitle').textContent=info.revealed?'揭曉結果':'交換日：揭曉';
+}
+
+/* 寫籤 */
+$('#kp').innerHTML=[...ZY].map(c=>`<button type="button" data-k="${c}">${c}</button>`).join('')+'<button type="button" class="wide" data-k="⌫">刪除</button>';
+$('#kp').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const z=$('#zy');z.value=k==='⌫'?z.value.slice(0,-1):(z.value+k).slice(0,12)};
+$('#nm').value=ls.get('gd-name');
+$('#wf').onsubmit=async e=>{e.preventDefault();
+  const n=$('#nm').value.trim(),z=$('#zy').value.replace(/\s/g,''),h=$('#hn').value.trim(),p=$('#pn').value.trim(),er=$('#werr');
+  if(!n)return er.textContent='請填名字';
+  if(!/^[ㄅ-ㄩ]{1,12}$/.test(z))return er.textContent='只能填注音符號，例如 ㄒㄕ';
+  if(!h)return er.textContent='請寫一句提示';
+  if(!/^\d{4}$/.test(p))return er.textContent='暗號要是 4 位數字';
+  er.textContent='';$('#wbtn').disabled=true;$('#wbtn').textContent='存檔中…';
+  const r=await api({a:'add',n,z,h,p});
+  $('#wbtn').disabled=false;$('#wbtn').textContent='投進籤筒';
+  if(!r.ok)return er.textContent=msg(r);
+  ls.set('gd-name',n);$('#zy').value='';$('#hn').value='';$('#pn').value='';
+  shake();toast('已投進籤筒，記得你的暗號');refresh();
+};
+
+/* 開始抽籤 */
+$('#lockBtn').onclick=async()=>{const b=$('#lockBtn');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`確定 ${info.names.length} 人到齊？再按一次開始`;return}
+  b.dataset.sure='';b.disabled=true;b.textContent='抽籤中…';
+  const r=await api({a:'lock'});b.textContent='人到齊了，開始抽籤';
+  if(!r.ok){b.disabled=false;return toast(msg(r))}
+  shake();toast('抽好了！每個人輸入暗號看自己的籤');refresh();
+};
+
+/* 看籤 */
+$('#mf').onsubmit=async e=>{e.preventDefault();const er=$('#merr'),n=$('#mname').value,p=$('#mpin').value.trim();
+  if(!n)return er.textContent='請選你的名字';
+  if(!/^\d{4}$/.test(p))return er.textContent='暗號要是 4 位數字';
+  er.textContent='';$('#mbtn').disabled=true;$('#mbtn').textContent='打開中…';
+  const r=await api({a:'mine',n,p});
+  $('#mbtn').disabled=false;$('#mbtn').textContent='看我的籤';
+  if(!r.ok)return er.textContent=msg(r);
+  $('#mpin').value='';ls.set('gd-name',n);ls.set('gd-slip',JSON.stringify({n,z:r.z,h:r.h,api:API}));showSlip();
+};
+function showSlip(){let o=null;try{o=JSON.parse(ls.get('gd-slip'))}catch(e){}
+  if(!o||o.api!==API||!info.names.includes(o.n)){$('#mine').innerHTML='';return}
+  $('#mine').innerHTML=`<div class="slip" role="region" aria-label="你抽到的籤"><div class="mute" style="margin-bottom:8px">${esc(o.n)} 要準備的禮物</div><div class="z">${esc(o.z)}</div><div class="h">提示：${esc(o.h)}</div></div>
+  <p class="mute" style="text-align:center;margin-top:12px">是誰的籤，交換那天才揭曉。這支籤已記在這支手機上。</p>`;
+}
+
+/* 揭曉 */
+async function loadResult(){const r=await api({a:'result'});if(!r.ok)return;
+  $('#rows').innerHTML=r.pairs.map(x=>`<div class="row">${esc(x.a)} 抽到 <b>${esc(x.b)}</b> 的籤：${esc(x.z)}（${esc(x.h)}）</div>`).join('')}
+$('#revBtn').onclick=async()=>{const b=$('#revBtn');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='今天是交換日？再按一次揭曉（所有人都會看到）';return}
+  b.dataset.sure='';const r=await api({a:'reveal'});if(!r.ok)return toast(msg(r));await refresh();loadResult()};
+
+pot(6);
+if(API.indexOf('script.google.com')<0){$('#status').textContent='還沒設定存檔網址'}
+else{refresh();setInterval(()=>{if(!document.hidden)refresh()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})}
+}
+</script>
+</body>
+</html>
