@@ -1,5 +1,9 @@
 // 交換禮物抽籤：存檔用。全部貼上，取代原本的內容。
+// ↓↓↓ 把引號裡的字改成只有你知道的主辦人密碼（開始抽籤、揭曉、重抽、清空都要用它）
+const ADMIN_CODE = '請改成你的密碼';
+// ↑↑↑
 const P = PropertiesService.getScriptProperties();
+const isAdmin = q => ADMIN_CODE !== '請改成你的密碼' && String(q.k || '') === ADMIN_CODE;
 
 function doGet(e) {
   let out;
@@ -53,6 +57,10 @@ function handle(q) {
       P.deleteProperty(keyOf(me.n));
       return { ok: true };
     }
+    if (['lock', 'reveal', 'redraw', 'reset', 'admin'].indexOf(q.a) >= 0 && !isAdmin(q)) return { ok: false, err: 'admin' };
+    if (q.a === 'admin') return { ok: true };
+    if (q.a === 'redraw') { P.deleteProperty('state'); return { ok: true }; }
+    if (q.a === 'reset') { P.deleteAllProperties(); return { ok: true }; }
     if (q.a === 'lock') {
       if (s.locked) return { ok: true };
       const L = slips(), n = L.length;

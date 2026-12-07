@@ -76,10 +76,7 @@ details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:3
 <section class="sec" id="secPool" hidden>
   <h2>已經投籤的人</h2>
   <div class="chips" id="names"></div>
-  <div id="lockBox" style="margin-top:18px">
-    <p class="mute">人都到齊了，任何一個人按下面的按鈕就會開始抽籤。抽完就不能再加人。</p>
-    <button class="btn ghost" id="lockBtn">人到齊了，開始抽籤</button>
-  </div>
+  <p class="mute" id="waitNote" style="margin-top:14px">人到齊後，由主辦人開始抽籤。</p>
 </section>
 
 <section class="sec" id="secMine" hidden>
@@ -95,10 +92,21 @@ details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:3
 </section>
 
 <section class="sec" id="secRev" hidden>
-  <h2 id="revTitle">交換日：揭曉</h2>
-  <button class="link" id="revBtn">交換那天再按：揭曉誰抽到誰</button>
+  <h2>揭曉結果</h2>
   <div class="rows" id="rows"></div>
 </section>
+
+<details class="sec" id="adm">
+  <summary class="link" style="display:flex;align-items:center">主辦人專用</summary>
+  <form id="af" novalidate>
+    <label>主辦人密碼<input id="ak" type="password" autocomplete="off"></label>
+    <p class="err" id="aerr" role="alert"></p>
+    <button type="button" class="btn" data-act="lock">開始抽籤</button>
+    <button type="button" class="btn" data-act="reveal">揭曉誰抽到誰</button>
+    <button type="button" class="btn ghost" data-act="redraw">重新抽籤（保留大家寫的籤）</button>
+    <button type="button" class="btn ghost" data-act="reset">全部清空，重新開始</button>
+  </form>
+</details>
 </main>
 <div class="toast" id="toast" hidden></div>
 
@@ -108,7 +116,7 @@ const API='https://script.google.com/macros/s/AKfycbyaqZc0wcTvCobcFh8uipD5NqMd_q
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ZY='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
-const ERR={bad:'資料格式不對，請再檢查一次',taken:'這個名字已經有人用了。是你的話請輸入原本的暗號',locked:'已經開始抽籤，不能再加人或修改',few:'至少要 3 個人才能抽籤',pin:'名字或暗號不對',notyet:'還沒到這一步',missing:'找不到這支籤，請聯絡大家'};
+const ERR={admin:'主辦人密碼不對',bad:'資料格式不對，請再檢查一次',taken:'這個名字已經有人用了。是你的話請輸入原本的暗號',locked:'已經開始抽籤，不能再加人或修改',few:'至少要 3 個人才能抽籤',pin:'名字或暗號不對',notyet:'還沒到這一步',missing:'找不到這支籤，請聯絡大家'};
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3000)}
 async function api(params){
@@ -140,13 +148,12 @@ function render(){
   $('#status').textContent=info.revealed?'已經揭曉了！':info.locked?`抽好了！共 ${n} 人，輸入暗號看你的籤`:`目前 ${n} 人投籤，寫完就會自動存起來`;
   $('#secWrite').hidden=info.locked;$('#secPool').hidden=false;
   $('#names').innerHTML=n?info.names.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="mute">還沒有人投籤。</span>';
-  $('#lockBox').hidden=info.locked;$('#lockBtn').disabled=n<3;
-  $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.locked;
+  $('#waitNote').hidden=info.locked;
+  $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.revealed;if(!info.revealed)$('#rows').innerHTML='';
   if(info.locked){const sel=$('#mname'),cur=sel.value||ls.get('gd-name');
     sel.innerHTML='<option value="">選你的名字</option>'+info.names.map(x=>`<option>${esc(x)}</option>`).join('');
     const known=info.names.includes(cur)&&!pickName;if(info.names.includes(cur))sel.value=cur;
     $('#meKnown').hidden=!known;$('#meSel').hidden=known;$('#meName').textContent=cur;showSlip()}
-  $('#revBtn').hidden=info.revealed;$('#revTitle').textContent=info.revealed?'揭曉結果':'交換日：揭曉';
 }
 
 /* 寫籤 */
@@ -176,15 +183,6 @@ $('#rmBtn').onclick=async()=>{const b=$('#rmBtn'),er=$('#werr'),n=$('#nm').value
   er.textContent='';$('#pn').value='';toast('已收回「'+n+'」的籤');refresh();
 };
 
-/* 開始抽籤 */
-$('#lockBtn').onclick=async()=>{const b=$('#lockBtn');
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`確定 ${info.names.length} 人到齊？再按一次開始`;return}
-  b.dataset.sure='';b.disabled=true;b.textContent='抽籤中…';
-  const r=await api({a:'lock'});b.textContent='人到齊了，開始抽籤';
-  if(!r.ok){b.disabled=false;return toast(msg(r))}
-  shake();toast('抽好了！每個人輸入暗號看自己的籤');refresh();
-};
-
 /* 看籤 */
 $('#mf').onsubmit=async e=>{e.preventDefault();const er=$('#merr'),n=$('#mname').value,p=$('#mpin').value.trim();
   if(!n)return er.textContent='請選你的名字';
@@ -204,9 +202,22 @@ function showSlip(){let o=null;try{o=JSON.parse(ls.get('gd-slip'))}catch(e){}
 /* 揭曉 */
 async function loadResult(){const r=await api({a:'result'});if(!r.ok)return;
   $('#rows').innerHTML=r.pairs.map(x=>`<div class="row">${esc(x.a)} 抽到 <b>${esc(x.b)}</b> 的籤：${esc(x.z)}（${esc(x.h)}）</div>`).join('')}
-$('#revBtn').onclick=async()=>{const b=$('#revBtn');
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='今天是交換日？再按一次揭曉（所有人都會看到）';return}
-  b.dataset.sure='';const r=await api({a:'reveal'});if(!r.ok)return toast(msg(r));await refresh();loadResult()};
+/* 主辦人 */
+const ACT={lock:['開始抽籤','開始後就不能再加人或改籤'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','大家寫的籤會保留，原本的結果作廢'],reset:['全部清空','所有籤都會刪掉，沒辦法復原']};
+$('#ak').value=ls.get('gd-admin');
+$('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,er=$('#aerr'),k=$('#ak').value;
+  if(!k)return er.textContent='請輸入主辦人密碼';
+  if(act==='lock'&&info.names.length<3)return er.textContent='至少要 3 個人才能抽籤';
+  if(b.dataset.sure!=='1'){document.querySelectorAll('#af [data-sure]').forEach(x=>{x.dataset.sure='';x.textContent=x.dataset.label||x.textContent});
+    b.dataset.label=b.textContent;b.dataset.sure='1';b.textContent=`確定${ACT[act][0]}？${ACT[act][1]}。再按一次`;return}
+  b.dataset.sure='';b.textContent=b.dataset.label;b.disabled=true;
+  const r=await api({a:act,k});b.disabled=false;
+  if(!r.ok)return er.textContent=msg(r);
+  er.textContent='';ls.set('gd-admin',k);
+  if(act==='reset'||act==='redraw')ls.del('gd-slip');
+  if(act==='lock')shake();
+  toast(ACT[act][0]+'完成');await refresh();if(act==='reveal')loadResult();
+};
 
 pot(6);
 if(API.indexOf('script.google.com')<0){$('#status').textContent='還沒設定存檔網址'}
