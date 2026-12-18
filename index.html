@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170809);--ink:light-dark(#2a0f10,#fbeee8);--mute:light-dark(#7a5a5a,#c7a9a6);--red:#c4161c;--red2:light-dark(#c4161c,#ff5a5f);--gold:#f5b301;--paper:light-dark(#fff4dc,#2b1a12);--line:light-dark(#ead7b5,#4a3226);--card:light-dark(#fff,#211012);--field:light-dark(#fffaf0,#1c0d0e)}
+:root{color-scheme:light;--bg:#ffffff;--ink:#2a0f10;--mute:#7a5a5a;--red:#c4161c;--red2:#c4161c;--gold:#f5b301;--paper:#fff4dc;--line:#ead7b5;--card:#fff;--field:#fffaf0}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170809);--ink:light-dark(#2a0f10,#fbeee8);--mute:light-dark(#7a5a5a,#c7a9a6);--red2:light-dark(#c4161c,#ff5a5f);--paper:light-dark(#fff4dc,#2b1a12);--line:light-dark(#ead7b5,#4a3226);--card:light-dark(#fff,#211012);--field:light-dark(#fffaf0,#1c0d0e)}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
@@ -135,13 +136,13 @@ function pot(k){k=Math.min(k,14);let s='';
   <text x="110" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="#c4161c" font-family="Noto Sans TC,sans-serif">籤</text>`}
 const shake=()=>{const s=$('#pot');s.classList.remove('shake');s.getBoundingClientRect();s.classList.add('shake')};
 
-let info={names:[],locked:false,revealed:false},loaded=false,pickName=false;
+let info={names:[],locked:false,revealed:false},loaded=false,pickName=false,rowsAt=null,namesKey=null;
 $('#meSwitch').onclick=()=>{pickName=true;$('#mname').value='';$('#meKnown').hidden=true;$('#meSel').hidden=false;$('#mine').innerHTML=''};
 async function refresh(){
   const r=await api({a:'info'});
   if(!r.ok){if(!loaded)$('#status').textContent=msg(r);return}
   info=r;loaded=true;render();
-  if(info.revealed&&!$('#rows').innerHTML)loadResult();
+  if(info.revealed&&rowsAt!==info.at)loadResult();
 }
 function render(){
   const n=info.names.length;pot(n);
@@ -151,9 +152,10 @@ function render(){
   $('#waitNote').hidden=info.locked;
   const ab=a=>document.querySelector('#af [data-act='+a+']');
   ab('lock').hidden=info.locked;ab('reveal').hidden=!info.locked||info.revealed;ab('redraw').hidden=!info.locked;
-  $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.revealed;if(!info.revealed)$('#rows').innerHTML='';
-  if(info.locked){const sel=$('#mname'),cur=sel.value||ls.get('gd-name');
-    sel.innerHTML='<option value="">選你的名字</option>'+info.names.map(x=>`<option>${esc(x)}</option>`).join('');
+  $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.revealed;if(!info.revealed||rowsAt!==info.at){$('#rows').innerHTML=info.revealed?'<p class="mute">讀取結果中…</p>':'';rowsAt=null}
+  if(info.locked){const sel=$('#mname'),cur=pickName?sel.value:(sel.value||ls.get('gd-name'));
+    const key=JSON.stringify(info.names);
+    if(key!==namesKey){namesKey=key;sel.innerHTML='<option value="">選你的名字</option>'+info.names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}
     const known=info.names.includes(cur)&&!pickName;if(info.names.includes(cur))sel.value=cur;
     $('#meKnown').hidden=!known;$('#meSel').hidden=known;$('#meName').textContent=cur;showSlip()}
 }
@@ -201,8 +203,8 @@ function showSlip(){let o=null;try{o=JSON.parse(ls.get('gd-slip'))}catch(e){}
 }
 
 /* 揭曉 */
-async function loadResult(){const r=await api({a:'result'});if(!r.ok)return;
-  $('#rows').innerHTML=r.pairs.map(x=>`<div class="row">${esc(x.a)} 抽到 <b>${esc(x.b)}</b> 的籤：${esc(x.z)}（${esc(x.h)}）</div>`).join('')}
+async function loadResult(){const at=info.at,r=await api({a:'result'});if(!r.ok||at!==info.at||!info.revealed)return;
+  rowsAt=at;$('#rows').innerHTML=r.pairs.map(x=>`<div class="row">${esc(x.a)} 抽到 <b>${esc(x.b)}</b> 的籤：${esc(x.z)}（${esc(x.h)}）</div>`).join('')}
 /* 主辦人 */
 const ACT={lock:['開始抽籤','開始後就不能再加人或改籤'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','馬上重抽一次，原本的結果作廢，大家要重新看自己的籤'],reset:['全部清空','所有籤都會刪掉，沒辦法復原']};
 ls.del('gd-admin');
@@ -217,7 +219,7 @@ $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)re
   er.textContent='';$('#ak').value='';
   if(act==='reset'){ls.del('gd-slip');ls.del('gd-name');$('#wf').reset()}
   if(act==='lock'||act==='redraw')shake();
-  toast(ACT[act][0]+'完成');await refresh();if(act==='reveal')loadResult();
+  toast(ACT[act][0]+'完成');await refresh();
 };
 
 pot(6);
