@@ -156,7 +156,7 @@ details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:3
 .foot .link{color:#cfe0d4}
 .foot .err{color:#ffc2b8}
 .foot input{border-color:transparent}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;z-index:40;width:max-content;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;z-index:40;width:max-content;max-width:90vw;text-align:center;pointer-events:none}
 </style>
 <div class="woods" aria-hidden="true"></div>
 <footer class="foot"><div class="wrap">
@@ -184,8 +184,8 @@ details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:3
 .show .card{position:relative;width:min(400px,100%);color:var(--ink);background:var(--snow);border-radius:20px;padding:30px 20px 26px;animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
 .show .card::before{content:"";position:absolute;left:50%;top:-26px;width:76px;height:42px;margin-left:-38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 42'%3E%3Cpath d='M38 26C12 32 2 20 6 9S32 8 38 26C44 8 66-2 70 9S64 32 38 26Z' fill='%23dd3b40'/%3E%3Cpath d='M36 26 24 42 34 38 38 30 42 38 52 42 40 26Z' fill='%23b31f26'/%3E%3Ccircle cx='38' cy='25' r='6' fill='%23f0c25a'/%3E%3C/svg%3E")}
 .show .g{font-size:18px;margin:0}.show .g b{font-size:22px;overflow-wrap:anywhere}
-.show .t{font:400 clamp(38px,11vw,54px)/1.15 var(--round);color:var(--red2);margin:8px 0 10px;overflow-wrap:anywhere;animation:pop .45s cubic-bezier(.2,.9,.3,1.4) .5s both}
-.show .w{margin:0;animation:fade .4s ease .85s both}.show .w span{font:400 24px/1.3 var(--round);color:var(--green);letter-spacing:.08em;margin-right:8px}
+.show .t{font:400 clamp(38px,11vw,54px)/1.15 var(--round);color:var(--red2);margin:8px 0 10px;overflow-wrap:anywhere;animation:pop calc(.45s*var(--k,1)) cubic-bezier(.2,.9,.3,1.4) calc(.5s*var(--k,1)) both}
+.show .w{margin:0;animation:fade calc(.4s*var(--k,1)) ease calc(.85s*var(--k,1)) both}.show .w span{font:400 24px/1.3 var(--round);color:var(--green);letter-spacing:.08em;margin-right:8px}
 .show .skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);min-height:48px;padding:0 26px;border:0;border-radius:99px;background:var(--pine);color:#fff;font:400 18px/1 var(--round);cursor:pointer;white-space:nowrap;z-index:3}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -230,6 +230,7 @@ function render(){
   ab('lock').hidden=info.locked;ab('reveal').hidden=!info.locked||info.revealed;ab('redraw').hidden=!info.locked;
   $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.revealed;
   if(!info.revealed||rowsAt!==info.at){$('#rows').innerHTML=info.revealed?'<p class="mute">讀取結果中…</p>':'';$('#replay').hidden=true;rowsAt=null;fx('closeShow')}
+  if(!info.locked){pickName=false;$('#mname').value=''}
   if(info.locked){const sel=$('#mname'),cur=pickName?sel.value:(sel.value||ls.get('gd-name'));
     const key=JSON.stringify(info.names);
     if(key!==namesKey){namesKey=key;sel.innerHTML='<option value="">選你的名字</option>'+info.names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}
@@ -298,12 +299,14 @@ $('#replay').onclick=()=>{if(lastPairs)fx('show',lastPairs,true)};
 const ACT={lock:['開始抽籤','開始後就不能再加人或修改'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','馬上重抽一次，原本的結果作廢，大家要重新拆禮物'],reset:['全部清空','所有願望都會刪掉，沒辦法復原']};
 ls.del('gd-admin');
 $('#af').onsubmit=e=>{e.preventDefault();$('#ak').blur()};
+const disarm=()=>{clearTimeout(disarm.t);document.querySelectorAll('#af [data-sure="1"]').forEach(x=>{x.dataset.sure='';x.textContent=x.dataset.label})};
 $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,er=$('#aerr'),k=$('#ak').value;
   if(!k)return er.textContent='請輸入主辦人密碼';
   if(act==='lock'&&info.names.length<3)return er.textContent='至少要 3 個人才能抽籤';
-  if(b.dataset.sure!=='1'){document.querySelectorAll('#af [data-sure]').forEach(x=>{x.dataset.sure='';x.textContent=x.dataset.label||x.textContent});
-    b.dataset.label=b.textContent;b.dataset.sure='1';b.textContent=`確定${ACT[act][0]}？${ACT[act][1]}。再按一次`;return}
-  b.dataset.sure='';b.textContent=b.dataset.label;b.disabled=true;
+  if(b.dataset.sure!=='1'){disarm();b.dataset.label=b.textContent;b.dataset.sure='1';b.dataset.at=Date.now();
+    b.textContent=`確定${ACT[act][0]}？${ACT[act][1]}。再按一次`;disarm.t=setTimeout(disarm,10000);return}
+  if(Date.now()-b.dataset.at<800)return; /* 手滑連點不算確認 */
+  disarm();b.disabled=true;
   const r=await api({a:act,k});b.disabled=false;
   if(!r.ok)return er.textContent=msg(r);
   er.textContent='';$('#ak').value='';
@@ -332,6 +335,7 @@ const back=`<path d="M0 176Q180 132 400 168T820 160T1200 170V250H0Z" fill="#1248
 const star=(x,y,R)=>[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.45:R;return(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L');
 const GFX={
   sack(n,drop){
+    clearTimeout(GFX._t);
     const k=Math.min(n,G.length);let g='';for(let i=k-1;i>=0;i--)g+=gift(G[i],i,drop&&i===k-1);
     $('#scene').innerHTML=back+`<g id="sack"${drop?' class="squash"':''}><ellipse cx="600" cy="236" rx="96" ry="9" fill="#cddad2"/>
     <ellipse cx="600" cy="116" rx="50" ry="14" fill="#6e1015"/>
@@ -343,7 +347,7 @@ const GFX={
     <path d="M572 134q-6 14-4 26M600 138v14M630 134q5 12 4 24" fill="none" stroke="#8d161c" stroke-width="3" stroke-linecap="round"/>
     <path d="M${star(600,190,23)}Z" fill="#f0c25a" stroke="#f0c25a" stroke-width="4" stroke-linejoin="round"/>
     <path d="M551 116q49 27 98 0" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round"/><path d="M556 124q44 20 88 0" fill="none" stroke="#dfe7e2" stroke-width="4" stroke-linecap="round"/></g>`;
-    if(drop&&!calm())setTimeout(()=>GFX.sack(n,false),1100);
+    if(drop&&!calm())GFX._t=setTimeout(()=>GFX.sack(n,false),1100);
   },
   shake(){const s=$('#sack');if(!s)return;s.removeAttribute('class');s.getBoundingClientRect();s.setAttribute('class','shake')},
   toTop(){scrollTo({top:0,behavior:calm()?'auto':'smooth'})},
@@ -351,18 +355,19 @@ const GFX={
   closeShow(){GFX._close&&GFX._close()},
   show(pairs,force){
     if(!pairs.length||GFX._close||(calm()&&!force))return;
-    const N=pairs.length,per=N<=8?2300:N<=16?1700:1200,prev=document.activeElement,root=document.documentElement,ov=root.style.overflow;
+    const N=pairs.length,k=N<=8?1:N<=16?.75:.6,per=N<=8?2300:N<=16?2000:1700,tip=$('#toast'),prev=document.activeElement,root=document.documentElement,ov=root.style.overflow;
     const el=(t,c,x)=>{const d=document.createElement(t);if(c)d.className=c;if(x!==undefined)d.textContent=x;return d};
     const box=el('div','show');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','揭曉');
     const cv=el('canvas'),num=el('div','n'),mid=el('div'),skip=el('button','skip','直接看全部');skip.type='button';mid.style.cssText='position:relative;z-index:1;width:100%;display:grid;justify-items:center';
-    box.append(cv,num,mid,skip);
+    box.append(cv,num,mid,skip);box.style.setProperty('--k',k);if(tip)tip.hidden=true;
+    const put=x=>{mid.textContent='';mid.append(x)};
     const conf=confetti(cv);let i=-1,timer,done=false;
     const close=()=>{if(done)return;done=true;clearTimeout(timer);conf.stop();box.remove();root.style.overflow=ov;removeEventListener('keydown',key);GFX._close=null;
-      const s=$('#secRev');if(s&&!s.hidden)s.scrollIntoView({block:'start'});prev&&prev.focus&&prev.isConnected&&prev.focus({preventScroll:true})};
-    const next=()=>{clearTimeout(timer);if(done)return;i++;
-      if(i>=N){num.textContent='';mid.replaceChildren(el('p','big','聖誕快樂！'));skip.textContent='看完整名單';conf.burst(150,.5,.45);timer=setTimeout(close,3200);return}
+      const s=$('#secRev');if(s&&!s.hidden)s.scrollIntoView({block:'start'});prev&&prev.focus&&prev.isConnected&&!/^(INPUT|SELECT|TEXTAREA)$/.test(prev.tagName)&&prev.focus({preventScroll:true})};
+    const next=()=>{clearTimeout(timer);if(done)return;if(++i>N)return close();try{
+      if(i===N){num.textContent='';put(el('p','big','聖誕快樂！'));skip.textContent='看完整名單';timer=setTimeout(close,3200);conf.burst(150,.5,.45);return}
       const x=pairs[i],card=el('div','card'),g=el('p','g'),w=el('p','w');g.append(el('b','',x.a),' 的禮物要送給');w.append(el('span','',x.z),x.h);
-      card.append(g,el('p','t',x.b),w);num.textContent=`${i+1} / ${N}`;mid.replaceChildren(card);setTimeout(()=>{if(!done)conf.burst(34,.5,.42)},520);timer=setTimeout(next,per)};
+      card.append(g,el('p','t',x.b),w);num.textContent=`${i+1} / ${N}`;put(card);timer=setTimeout(next,per);setTimeout(()=>{if(!done)conf.burst(34,.5,.42)},520*k)}catch(e){close();console.warn('特效略過',e)}};
     const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight'||(e.key===' '&&e.target!==skip)){e.preventDefault();next()}};
     GFX._close=close;skip.onclick=e=>{e.stopPropagation();close()};box.onclick=next;addEventListener('keydown',key);
     try{document.body.append(box);root.style.overflow='hidden';skip.focus({preventScroll:true});
