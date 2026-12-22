@@ -122,9 +122,11 @@ const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3000)}
 async function api(params){
   const u=API+'?'+new URLSearchParams({...params,_:Date.now()});
-  try{const r=await fetch(u,{cache:'no-store'});return await r.json()}catch(e){return{ok:false,err:'net'}}
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+  try{const r=await fetch(u,{cache:'no-store',signal:c.signal});return await r.json()}catch(e){return{ok:false,err:'net'}}finally{clearTimeout(t)}
 }
-const msg=r=>r.err==='net'?'連線失敗，請檢查網路再試一次':(ERR[r.err]||'發生錯誤：'+r.err);
+const msg=r=>r.err==='net'?'連線失敗，請檢查網路再試一次':ERR[r.err]||(/lock timeout|too many|simultaneous/i.test(r.err)?'現在同時使用的人太多，請過幾秒再試一次':'發生錯誤：'+r.err);
+const soon=f=>setTimeout(f,2000+Math.random()*2000);
 
 function pot(k){k=Math.min(k,14);let s='';
   for(let i=0;i<k;i++){const a=k<2?0:-20+40*i/(k-1),h=70+(i*37)%22;
@@ -136,12 +138,13 @@ function pot(k){k=Math.min(k,14);let s='';
   <text x="110" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="#c4161c" font-family="Noto Sans TC,sans-serif">籤</text>`}
 const shake=()=>{const s=$('#pot');s.classList.remove('shake');s.getBoundingClientRect();s.classList.add('shake')};
 
-let info={names:[],locked:false,revealed:false},loaded=false,pickName=false,rowsAt=null,namesKey=null;
+let info={names:[],locked:false,revealed:false},loaded=false,pickName=false,rowsAt=null,rowsBusy=false,namesKey=null,sent=0,shown=0;
 $('#meSwitch').onclick=()=>{pickName=true;$('#mname').value='';$('#meKnown').hidden=true;$('#meSel').hidden=false;$('#mine').innerHTML=''};
 async function refresh(){
-  const r=await api({a:'info'});
-  if(!r.ok){if(!loaded)$('#status').textContent=msg(r);return}
-  info=r;loaded=true;render();
+  const id=++sent,r=await api({a:'info'});
+  if(id<shown)return;
+  if(!r.ok){if(!loaded){$('#status').textContent=msg(r);if(id===sent)soon(refresh)}return}
+  shown=id;info=r;loaded=true;render();
   if(info.revealed&&rowsAt!==info.at)loadResult();
 }
 function render(){
@@ -191,10 +194,11 @@ $('#mf').onsubmit=async e=>{e.preventDefault();const er=$('#merr'),n=$('#mname')
   if(!n)return er.textContent='請選你的名字';
   if(!/^\d{4}$/.test(p))return er.textContent='暗號要是 4 位數字';
   er.textContent='';$('#mbtn').disabled=true;$('#mbtn').textContent='打開中…';
-  const r=await api({a:'mine',n,p});
+  let r,at,tries=0;
+  do{at=info.at;[r]=await Promise.all([api({a:'mine',n,p}),refresh()])}while(r.ok&&info.locked&&at!==info.at&&++tries<3);
   $('#mbtn').disabled=false;$('#mbtn').textContent='看我的籤';
   if(!r.ok)return er.textContent=msg(r);
-  $('#mpin').value='';ls.set('gd-name',n);ls.set('gd-slip',JSON.stringify({n,z:r.z,h:r.h,api:API,at:info.at}));showSlip();
+  $('#mpin').value='';ls.set('gd-name',n);ls.set('gd-slip',JSON.stringify({n,z:r.z,h:r.h,api:API,at}));showSlip();
 };
 function showSlip(){let o=null;try{o=JSON.parse(ls.get('gd-slip'))}catch(e){}
   if(!o||o.api!==API||o.at!==info.at||!info.names.includes(o.n)||(pickName&&$('#mname').value!==o.n)){$('#mine').innerHTML='';return}
@@ -203,11 +207,13 @@ function showSlip(){let o=null;try{o=JSON.parse(ls.get('gd-slip'))}catch(e){}
 }
 
 /* 揭曉 */
-async function loadResult(){const at=info.at,r=await api({a:'result'});if(!r.ok||at!==info.at||!info.revealed)return;
+async function loadResult(){if(rowsBusy)return;rowsBusy=true;const at=info.at,r=await api({a:'result'});rowsBusy=false;
+  if(!info.revealed)return;if(!r.ok||at!==info.at){soon(()=>{if(info.revealed&&rowsAt!==info.at)loadResult()});return}
   rowsAt=at;$('#rows').innerHTML=r.pairs.map(x=>`<div class="row">${esc(x.a)} 抽到 <b>${esc(x.b)}</b> 的籤：${esc(x.z)}（${esc(x.h)}）</div>`).join('')}
 /* 主辦人 */
 const ACT={lock:['開始抽籤','開始後就不能再加人或改籤'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','馬上重抽一次，原本的結果作廢，大家要重新看自己的籤'],reset:['全部清空','所有籤都會刪掉，沒辦法復原']};
 ls.del('gd-admin');
+$('#af').onsubmit=e=>{e.preventDefault();$('#ak').blur()};
 $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,er=$('#aerr'),k=$('#ak').value;
   if(!k)return er.textContent='請輸入主辦人密碼';
   if(act==='lock'&&info.names.length<3)return er.textContent='至少要 3 個人才能抽籤';
