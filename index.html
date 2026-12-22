@@ -3,101 +3,164 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>交換禮物抽籤</title>
+<title>聖誕交換禮物抽籤</title>
+<meta name="theme-color" content="#0e3b2c">
+<meta property="og:title" content="聖誕交換禮物抽籤">
+<meta property="og:description" content="用注音字首寫下想要的禮物，抽到誰就幫誰準備，交換那天才揭曉。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='13' width='24' height='16' rx='2' fill='%23c5282e'/%3E%3Crect x='2' y='9' width='28' height='7' rx='2' fill='%23dd3b40'/%3E%3Crect x='14' y='9' width='4' height='20' fill='%23f0c25a'/%3E%3Cpath d='M16 9C9 9 8 2 12 3s4 6 4 6 0-5 4-6 3 6-4 6z' fill='%23f0c25a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#ffffff;--ink:#2a0f10;--mute:#7a5a5a;--red:#c4161c;--red2:#c4161c;--gold:#f5b301;--paper:#fff4dc;--line:#ead7b5;--card:#fff;--field:#fffaf0}
-@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170809);--ink:light-dark(#2a0f10,#fbeee8);--mute:light-dark(#7a5a5a,#c7a9a6);--red2:light-dark(#c4161c,#ff5a5f);--paper:light-dark(#fff4dc,#2b1a12);--line:light-dark(#ead7b5,#4a3226);--card:light-dark(#fff,#211012);--field:light-dark(#fffaf0,#1c0d0e)}}
+/* VOICE: 平安夜的溫暖，熱鬧留給拆禮物和揭曉
+   IDEA: 雪地上的聖誕禮物袋：每多一個人放進願望，袋裡就多一個禮物；抽到的是一張綁緞帶的吊牌
+   PICTURE: 頁首的夜晚松林與紅色禮物袋，雪地直接連到下方內容
+   COLOUR and TYPE: 松林綠大面積、聖誕紅主色、暖金點綴、雪白內容區；標題與注音用粉圓體，內文用系統字
+   LAYOUT: 單欄 560px；頁首與頁尾滿版深綠，中間雪地是表單 */
+:root{color-scheme:light;--pine:#0e3b2c;--pine2:#0a2c21;--snow:#fbfaf6;--ink:#1c2c25;--mute:#5b6b62;--red:#c5282e;--red2:#b31f26;--gold:#f0c25a;--paper:#fff3d9;--line:#cfd9d0;--field:#ffffff;--green:#1d6b4d;--round:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+--garland:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 46'%3E%3Cpath d='M0 4Q80 38 160 4' fill='none' stroke='%23072219' stroke-width='2'/%3E%3Cg%3E%3Crect x='17' y='9' width='6' height='5' fill='%23072219'/%3E%3Cellipse cx='20' cy='20' rx='5' ry='7' fill='%23e2474b'/%3E%3Crect x='57' y='18' width='6' height='5' fill='%23072219'/%3E%3Cellipse cx='60' cy='29' rx='5' ry='7' fill='%23f0c25a'/%3E%3Crect x='97' y='18' width='6' height='5' fill='%23072219'/%3E%3Cellipse cx='100' cy='29' rx='5' ry='7' fill='%23fff3d9'/%3E%3Crect x='137' y='9' width='6' height='5' fill='%23072219'/%3E%3Cellipse cx='140' cy='20' rx='5' ry='7' fill='%2358b98a'/%3E%3C/g%3E%3C/svg%3E");
+--firs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 58'%3E%3Cg fill='%231f6e50'%3E%3Cpath d='M0 57V50H220V57Z'/%3E%3Cpath d='M4 52 24 22 16 24 32 2 48 24 40 22 60 52Z'/%3E%3Cpath d='M58 52 72 32 67 33 78 17 89 33 84 32 98 52Z'/%3E%3Cpath d='M96 52 113 26 106 28 120 8 134 28 127 26 144 52Z'/%3E%3Cpath d='M146 52 157 36 153 37 162 24 171 37 167 36 178 52Z'/%3E%3Cpath d='M174 52 188 30 183 31 195 14 207 31 202 30 216 52Z'/%3E%3C/g%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:hidden}
 .wrap{max-width:560px;margin:0 auto;padding:0 max(4vw,16px)}
-h2{font-size:22px;line-height:1.25;margin:0 0 6px;font-weight:900}
+h2{font:400 24px/1.25 var(--round);margin:0 0 6px}
 p{margin:0 0 12px}.mute{color:var(--mute);font-size:14px}
 button,input,select{font:inherit;font-size:16px}
-.btn{min-height:50px;padding:0 22px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;width:100%}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.btn:disabled{opacity:.5;cursor:wait}
+.btn{position:relative;min-height:54px;padding:6px 22px 2px;border:0;border-radius:14px;background:var(--red);color:#fff;font:400 19px/1.3 var(--round);cursor:pointer;width:100%}
+.btn::before{content:"";position:absolute;left:9px;right:9px;top:-5px;height:15px;border-radius:8px;background:linear-gradient(#fff,#fff) 0 0/100% 7px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 15'%3E%3Cpath d='M0 0H88V7C80 7 80 11 72 11S64 7 56 7 46 15 38 15 30 8 22 8 12 11 8 10 4 7 0 7Z' fill='%23fff'/%3E%3C/svg%3E") 50% 0/88px 15px repeat-x;filter:drop-shadow(0 1px 0 rgba(90,10,14,.28));pointer-events:none}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor;padding:4px 22px}.btn.ghost::before{display:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.top{background:var(--red);color:#fff;text-align:center;padding:18px 16px 22px}
-.top svg{width:min(130px,36vw);height:auto;display:block;margin:0 auto}
-.top h1{font-size:clamp(30px,8vw,42px);line-height:1.05;margin:6px 0 4px;font-weight:900}
-.top p{margin:0;opacity:.92;font-size:15px}
-.shake{animation:shake .9s ease-in-out 2}
-@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
-.sec{padding:24px 0;border-bottom:1px solid var(--line)}
-form{display:grid;gap:12px;margin-top:12px}
-label{display:grid;gap:6px;font-weight:700;font-size:15px}
-input,select{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
-#zy{font-size:22px;letter-spacing:.2em}
-details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
-.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:6px}
-.kp button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
-.kp .wide{grid-column:span 2;font-size:14px}
-.err{color:var(--red2);font-weight:700;margin:0;min-height:1.2em}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
-.chip{padding:4px 14px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-weight:700}
-.note{padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:15px}
-.slip{margin:16px auto 0;width:min(220px,75%);background:var(--paper);border:2px solid var(--red);border-radius:6px;padding:20px 14px 24px;text-align:center;box-shadow:0 10px 24px rgba(120,20,20,.18);animation:pull .6s ease-out}
-.slip .z{font-size:44px;font-weight:900;letter-spacing:.18em;color:var(--red2);writing-mode:vertical-rl;margin:0 auto 12px;line-height:1.2}
-.slip .h{font-size:18px;font-weight:700}
-@keyframes pull{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-.rows{display:grid;gap:8px;margin-top:12px}
-.row{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.row b{color:var(--red2);letter-spacing:.12em}
 .link{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;cursor:pointer;padding:0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;z-index:10;max-width:90vw}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
+<style>
+.top{position:relative;overflow:hidden;background:var(--pine);color:#fff;text-align:center;padding:64px 16px 0}
+.top::before{content:"";position:absolute;inset:0 0 auto;top:0;left:0;right:0;height:46px;background:var(--garland) 50% 0/160px 46px repeat-x}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;background:var(--snow)}
+.top h1{position:relative;z-index:2;font:400 clamp(36px,10vw,52px)/1.08 var(--round);margin:0 0 8px;text-wrap:balance}
+.top p{position:relative;z-index:2;margin:0 auto;max-width:26em;font-size:16px;min-height:1.6em}
+#scene{display:block;width:calc(100% + 32px);height:250px;margin:6px -16px -1px}
+#snow{position:absolute;inset:0;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.drop{animation:drop .95s cubic-bezier(.45,0,.75,1) both}
+@keyframes drop{0%{transform:translateY(-230px)}62%{transform:translateY(6px)}78%{transform:translateY(-12px)}100%{transform:none}}
+.squash{animation:squash .95s ease-out both;transform-origin:600px 236px}
+@keyframes squash{0%,58%{transform:none}68%{transform:scale(1.05,.94)}84%{transform:scale(.98,1.02)}100%{transform:none}}
+.shake{animation:shake .7s ease-in-out 2;transform-origin:600px 236px}
+@keyframes shake{0%,100%{transform:none}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+</style>
 <header class="top">
-  <svg id="pot" viewBox="0 0 220 210" role="img" aria-label="籤筒"></svg>
-  <h1>交換禮物抽籤</h1>
+  <h1>聖誕交換禮物</h1>
   <p id="status">讀取中…</p>
+  <svg id="scene" viewBox="0 0 1200 250" preserveAspectRatio="xMidYMax slice" role="img" aria-label="雪地上的聖誕禮物袋"></svg>
+  <canvas id="snow" aria-hidden="true"></canvas>
 </header>
 
+<style>
+.sec{padding:26px 0 30px}
+.sec+.sec{border-top:2px dashed var(--line)}
+form{display:grid;gap:14px;margin-top:14px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}
+input,select{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid #a9bbb0;border-radius:12px;background:var(--field);color:var(--ink)}
+input::placeholder{color:#8a988f;opacity:1}
+#zy{font:400 24px/1.3 var(--round);letter-spacing:.2em}
+.zyx{font-family:var(--round);font-size:1.2em;color:var(--red2);letter-spacing:.08em}
+details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:6px}
+.kp button{min-height:44px;border:1px solid #a9bbb0;border-radius:10px;background:#fff;color:var(--ink);font:400 19px/1 var(--round);cursor:pointer}
+.kp .wide{grid-column:span 2;font-size:15px}
+.err{color:var(--red2);font-weight:700;margin:0;min-height:1.4em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.chip{max-width:100%;overflow-wrap:anywhere;padding:5px 14px;border-radius:99px;background:#e4efe6;color:#154633;font-weight:700}
+.note{padding:4px 14px;border-radius:12px;background:#e4efe6;margin:0}
+</style>
 <main class="wrap">
 <section class="sec" id="secWrite" hidden>
-  <h2>寫你的籤</h2>
-  <p class="mute">用注音字首寫想要的東西，例如想要香水就寫 <b style="color:var(--red2)">ㄒㄕ</b>，提示「出門用得到」。寫錯了用同樣的名字和暗號再送一次就會蓋掉。</p>
+  <h2>寫下你想要的禮物</h2>
+  <p class="mute">只寫每個字的注音字首，再給一句提示。例如想要香水：<span class="zyx">ㄒㄕ</span>，提示「出門用得到」。寫錯了，用同樣的名字和暗號再送一次就會蓋掉。</p>
   <form id="wf" autocomplete="off" novalidate>
     <label>名字<input id="nm" maxlength="20" placeholder="小美"></label>
     <label>想要的東西（注音字首）<input id="zy" maxlength="12" placeholder="ㄒㄕ"></label>
     <details class="kpw"><summary>沒有注音鍵盤？點這裡</summary><div class="kp" id="kp"></div></details>
     <label>提示<input id="hn" maxlength="40" placeholder="出門用得到"></label>
-    <label>4 位數暗號（看籤用，自己記好）<input id="pn" inputmode="numeric" maxlength="4" type="password" placeholder="0824"></label>
+    <label>4 位數暗號（拆禮物時要用，自己記好）<input id="pn" inputmode="numeric" maxlength="4" type="password" placeholder="0824"></label>
     <p class="err" id="werr" role="alert"></p>
-    <button class="btn" id="wbtn">投進籤筒</button>
-    <button type="button" class="link" id="rmBtn">不想參加了？填上名字和暗號，按這裡收回你的籤</button>
+    <button class="btn" id="wbtn">放進禮物袋</button>
+    <button type="button" class="link" id="rmBtn">不想參加了？填上名字和暗號，按這裡收回</button>
   </form>
 </section>
 
-<section class="sec" id="secPool" hidden>
-  <h2>已經投籤的人</h2>
-  <div class="chips" id="names"></div>
-  <p class="mute" id="waitNote" style="margin-top:14px">人到齊後，由主辦人開始抽籤。</p>
-</section>
-
+<style>
+.slip{position:relative;width:min(280px,100%);margin:26px auto 0;text-align:center}
+.tag{position:relative;z-index:1;filter:drop-shadow(0 6px 10px rgba(20,50,38,.22))}
+.tag>div{background:var(--paper);clip-path:polygon(16% 0,84% 0,100% 34px,100% 100%,0 100%,0 34px);padding:42px 20px 22px}
+.tag::before{content:"";position:absolute;z-index:2;left:50%;top:14px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--snow);box-shadow:0 0 0 4px var(--red)}
+.tag::after{content:"";position:absolute;left:50%;top:-20px;width:3px;height:40px;margin-left:-1px;background:var(--red);z-index:3;border-radius:2px}
+.slip .z{font:400 50px/1.2 var(--round);letter-spacing:.1em;margin:6px -.1em 8px 0;color:var(--red2);overflow-wrap:anywhere}
+.slip .z.long{font-size:34px}
+.slip .h{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.box{display:block;width:210px;height:128px;margin:-8px auto 0;overflow:visible}
+.box .lid{transform:translate(74px,44px) rotate(19deg)}
+.open .tag{animation:rise .8s cubic-bezier(.2,.9,.3,1.15) .95s both}
+.open .box .lid{animation:lid 1.75s ease-in-out both}
+.open .box{animation:wob .5s ease-in-out .1s}
+@keyframes rise{from{transform:translateY(130px) scale(.25);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
+@keyframes lid{0%,34%{transform:none}62%{transform:translate(40px,-54px) rotate(24deg)}100%{transform:translate(74px,44px) rotate(19deg)}}
+@keyframes wob{0%,100%{transform:none}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+</style>
 <section class="sec" id="secMine" hidden>
-  <h2>看你抽到的籤</h2>
+  <h2>拆開你抽到的禮物</h2>
   <form id="mf" novalidate>
     <p id="meKnown" class="note" hidden>我是 <b id="meName"></b>　<button type="button" class="link" id="meSwitch">不是我</button></p>
     <label id="meSel">我是<select id="mname"></select></label>
     <label>暗號<input id="mpin" inputmode="numeric" maxlength="4" type="password"></label>
     <p class="err" id="merr" role="alert"></p>
-    <button class="btn" id="mbtn">看我的籤</button>
+    <button class="btn" id="mbtn">拆開我的禮物</button>
   </form>
   <div id="mine"></div>
 </section>
 
+<style>
+.rows{display:grid;gap:10px;margin-top:14px}
+.row{position:relative;padding:12px 16px 13px;border-radius:14px;background:#fff;border:1.5px solid var(--line);overflow-wrap:anywhere}
+.row .who{display:block;font-size:16px}
+.row .who i{font-style:normal;font-weight:700}
+.row .who b{color:var(--red2)}
+.row .z{font:400 24px/1.3 var(--round);letter-spacing:.08em;color:var(--green);margin-right:6px}
+.row .hp{color:var(--mute);font-size:15px}
+.row[data-me]{background:var(--paper);border-color:#d9a93c}
+.row[data-me]::before{content:attr(data-me);float:right;margin-left:10px;padding:1px 10px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;font-weight:700}
+.off{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
 <section class="sec" id="secRev" hidden>
   <h2>揭曉結果</h2>
+  <button type="button" class="link" id="replay" hidden>再看一次揭曉</button>
   <div class="rows" id="rows"></div>
 </section>
 
-<details class="sec" id="adm">
+<section class="sec" id="secPool" hidden>
+  <h2 id="poolTitle">已經放進禮物袋的人</h2>
+  <div class="chips" id="names"></div>
+  <p class="mute" id="waitNote" style="margin-top:14px">人到齊後，由主辦人開始抽籤。</p>
+</section>
+</main>
+
+<style>
+.woods{position:relative;z-index:1;height:58px;margin:20px 0 -5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 58'%3E%3Cg fill='%230e3b2c'%3E%3Cpath d='M0 57V50H220V57Z'/%3E%3Cpath d='M4 52 24 22 16 24 32 2 48 24 40 22 60 52Z'/%3E%3Cpath d='M58 52 72 32 67 33 78 17 89 33 84 32 98 52Z'/%3E%3Cpath d='M96 52 113 26 106 28 120 8 134 28 127 26 144 52Z'/%3E%3Cpath d='M146 52 157 36 153 37 162 24 171 37 167 36 178 52Z'/%3E%3Cpath d='M174 52 188 30 183 31 195 14 207 31 202 30 216 52Z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/220px 58px repeat-x}
+.foot{background:var(--pine);color:#eef4ee;padding:6px 0 40px}
+.foot .link{color:#cfe0d4}
+.foot .err{color:#ffc2b8}
+.foot input{border-color:transparent}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;z-index:40;width:max-content;max-width:90vw;text-align:center}
+</style>
+<div class="woods" aria-hidden="true"></div>
+<footer class="foot"><div class="wrap">
+<details id="adm">
   <summary class="link" style="display:flex;align-items:center">主辦人專用</summary>
   <form id="af" novalidate>
     <label>主辦人密碼<input id="ak" type="password" autocomplete="off"></label>
@@ -108,8 +171,25 @@ details.kpw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:3
     <button type="button" class="btn ghost" data-act="reset">全部清空，重新開始</button>
   </form>
 </details>
-</main>
-<div class="toast" id="toast" hidden></div>
+</div></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<style>
+.show{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:30;background:var(--pine);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 16px 96px;text-align:center;overflow:hidden;cursor:pointer}
+.show::before{content:"";position:absolute;top:0;left:0;right:0;height:46px;background:var(--garland) 50% 0/160px 46px repeat-x}
+.show::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;background:radial-gradient(ellipse 90% 92px at 30% 100%,var(--snow) 99%,transparent) 0 100%/100% 92px no-repeat,radial-gradient(ellipse 80% 78px at 85% 100%,#dbe7e0 99%,transparent) 0 100%/100% 92px no-repeat,var(--firs) 50% 26px/264px 70px repeat-x}
+.show canvas{z-index:2;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.show .n{position:absolute;top:62px;left:0;right:0;font-size:15px;color:#cfe0d4}
+.show .big{font:400 clamp(40px,12vw,64px)/1.1 var(--round);margin:0}
+.show .card{position:relative;width:min(400px,100%);color:var(--ink);background:var(--snow);border-radius:20px;padding:30px 20px 26px;animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+.show .card::before{content:"";position:absolute;left:50%;top:-26px;width:76px;height:42px;margin-left:-38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 42'%3E%3Cpath d='M38 26C12 32 2 20 6 9S32 8 38 26C44 8 66-2 70 9S64 32 38 26Z' fill='%23dd3b40'/%3E%3Cpath d='M36 26 24 42 34 38 38 30 42 38 52 42 40 26Z' fill='%23b31f26'/%3E%3Ccircle cx='38' cy='25' r='6' fill='%23f0c25a'/%3E%3C/svg%3E")}
+.show .g{font-size:18px;margin:0}.show .g b{font-size:22px;overflow-wrap:anywhere}
+.show .t{font:400 clamp(38px,11vw,54px)/1.15 var(--round);color:var(--red2);margin:8px 0 10px;overflow-wrap:anywhere;animation:pop .45s cubic-bezier(.2,.9,.3,1.4) .5s both}
+.show .w{margin:0;animation:fade .4s ease .85s both}.show .w span{font:400 24px/1.3 var(--round);color:var(--green);letter-spacing:.08em;margin-right:8px}
+.show .skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);min-height:48px;padding:0 26px;border:0;border-radius:99px;background:var(--pine);color:#fff;font:400 18px/1 var(--round);cursor:pointer;white-space:nowrap;z-index:3}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
 
 <script>
 {
@@ -117,8 +197,10 @@ const API='https://script.google.com/macros/s/AKfycbyaqZc0wcTvCobcFh8uipD5NqMd_q
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ZY='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
-const ERR={admin:'主辦人密碼不對',already:'已經抽過了，要重抽請按「重新抽籤」',bad:'資料格式不對，請再檢查一次',taken:'這個名字已經有人用了。是你的話請輸入原本的暗號',locked:'已經開始抽籤，不能再加人或修改',few:'至少要 3 個人才能抽籤',pin:'名字或暗號不對',notyet:'還沒到這一步',missing:'找不到這支籤，請聯絡大家'};
+const ERR={admin:'主辦人密碼不對',already:'已經抽過了，要重抽請按「重新抽籤」',bad:'資料格式不對，請再檢查一次',taken:'這個名字已經有人用了。是你的話請輸入原本的暗號',locked:'已經開始抽籤，不能再加人或修改',few:'至少要 3 個人才能抽籤',pin:'名字或暗號不對',notyet:'還沒到這一步',missing:'找不到這份願望，請聯絡主辦人'};
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+/* 特效放在另一段程式（window.GFX）；就算特效出錯，存檔、抽籤、揭曉都照常 */
+const fx=(k,...a)=>{try{return window.GFX&&window.GFX[k]?window.GFX[k](...a):undefined}catch(e){console.warn('特效略過',k,e)}};
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3000)}
 async function api(params){
   const u=API+'?'+new URLSearchParams({...params,_:Date.now()});
@@ -128,34 +210,26 @@ async function api(params){
 const msg=r=>r.err==='net'?'連線失敗，請檢查網路再試一次':ERR[r.err]||(/lock timeout|too many|simultaneous/i.test(r.err)?'現在同時使用的人太多，請過幾秒再試一次':'發生錯誤：'+r.err);
 const soon=f=>setTimeout(f,2000+Math.random()*2000);
 
-function pot(k){k=Math.min(k,14);let s='';
-  for(let i=0;i<k;i++){const a=k<2?0:-20+40*i/(k-1),h=70+(i*37)%22;
-    s+=`<g transform="rotate(${a.toFixed(1)} 110 160)"><rect x="104" y="${110-h}" width="12" height="${h+60}" rx="2" fill="#fff4dc" stroke="#d9c39a"/><rect x="104" y="${110-h}" width="12" height="16" rx="2" fill="#e0262d"/></g>`}
-  $('#pot').innerHTML=`<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#c98a00"/><stop offset=".35" stop-color="#ffd257"/><stop offset=".7" stop-color="#f5b301"/><stop offset="1" stop-color="#a86f00"/></linearGradient></defs>
-  <ellipse cx="110" cy="200" rx="62" ry="8" fill="rgba(0,0,0,.25)"/><ellipse cx="110" cy="104" rx="50" ry="12" fill="#7a4d00"/>${s}
-  <path d="M60 104v86a50 12 0 0 0 100 0v-86a50 12 0 0 1-100 0z" fill="url(#tg)"/>
-  <path d="M60 128a50 12 0 0 0 100 0M60 172a50 12 0 0 0 100 0" fill="none" stroke="#8a5a00" stroke-width="3"/>
-  <text x="110" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="#c4161c" font-family="Noto Sans TC,sans-serif">籤</text>`}
-const shake=()=>{const s=$('#pot');s.classList.remove('shake');s.getBoundingClientRect();s.classList.add('shake')};
-
-let info={names:[],locked:false,revealed:false},loaded=false,pickName=false,rowsAt=null,rowsBusy=false,namesKey=null,sent=0,shown=0;
-$('#meSwitch').onclick=()=>{pickName=true;$('#mname').value='';$('#meKnown').hidden=true;$('#meSel').hidden=false;$('#mine').innerHTML=''};
+let info={names:[],locked:false,revealed:false},loaded=false,pickName=false,rowsAt=null,rowsBusy=false,namesKey=null,sent=0,shown=0,sackN=-1,dropNext=false,slipKey='',lastPairs=null;
+$('#meSwitch').onclick=()=>{pickName=true;$('#mname').value='';$('#meKnown').hidden=true;$('#meSel').hidden=false;showSlip()};
 async function refresh(){
   const id=++sent,r=await api({a:'info'});
   if(id<shown)return;
   if(!r.ok){if(!loaded){$('#status').textContent=msg(r);if(id===sent)soon(refresh)}return}
-  shown=id;info=r;loaded=true;render();
+  shown=id;info=r;render();loaded=true;
   if(info.revealed&&rowsAt!==info.at)loadResult();
 }
 function render(){
-  const n=info.names.length;pot(n);
-  $('#status').textContent=info.revealed?'已經揭曉了！':info.locked?`抽好了！共 ${n} 人，輸入暗號看你的籤`:`目前 ${n} 人投籤，寫完就會自動存起來`;
-  $('#secWrite').hidden=info.locked;$('#secPool').hidden=false;
-  $('#names').innerHTML=n?info.names.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="mute">還沒有人投籤。</span>';
+  const n=info.names.length;
+  if(n!==sackN||dropNext){fx('sack',n,dropNext||(loaded&&n>sackN&&!info.locked));sackN=n;dropNext=false}
+  $('#status').textContent=info.revealed?'已經揭曉了！':info.locked?`抽好了！共 ${n} 人，輸入暗號拆開你的禮物`:n?`已經有 ${n} 人放進願望`:'目前 0 人，來放第一份願望吧';
+  $('#secWrite').hidden=info.locked;$('#secPool').hidden=false;$('#poolTitle').textContent=info.locked?'一起交換禮物的人':'已經放進禮物袋的人';
+  $('#names').innerHTML=n?info.names.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="mute">還沒有人。</span>';
   $('#waitNote').hidden=info.locked;
   const ab=a=>document.querySelector('#af [data-act='+a+']');
   ab('lock').hidden=info.locked;ab('reveal').hidden=!info.locked||info.revealed;ab('redraw').hidden=!info.locked;
-  $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.revealed;if(!info.revealed||rowsAt!==info.at){$('#rows').innerHTML=info.revealed?'<p class="mute">讀取結果中…</p>':'';rowsAt=null}
+  $('#secMine').hidden=!info.locked;$('#secRev').hidden=!info.revealed;
+  if(!info.revealed||rowsAt!==info.at){$('#rows').innerHTML=info.revealed?'<p class="mute">讀取結果中…</p>':'';$('#replay').hidden=true;rowsAt=null;fx('closeShow')}
   if(info.locked){const sel=$('#mname'),cur=pickName?sel.value:(sel.value||ls.get('gd-name'));
     const key=JSON.stringify(info.names);
     if(key!==namesKey){namesKey=key;sel.innerHTML='<option value="">選你的名字</option>'+info.names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}
@@ -163,7 +237,7 @@ function render(){
     $('#meKnown').hidden=!known;$('#meSel').hidden=known;$('#meName').textContent=cur;showSlip()}
 }
 
-/* 寫籤 */
+/* 寫願望 */
 $('#kp').innerHTML=[...ZY].map(c=>`<button type="button" data-k="${c}">${c}</button>`).join('')+'<button type="button" class="wide" data-k="⌫">刪除</button>';
 $('#kp').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const z=$('#zy');z.value=k==='⌫'?z.value.slice(0,-1):(z.value+k).slice(0,12)};
 $('#wf').onsubmit=async e=>{e.preventDefault();
@@ -174,44 +248,54 @@ $('#wf').onsubmit=async e=>{e.preventDefault();
   if(!/^\d{4}$/.test(p))return er.textContent='暗號要是 4 位數字';
   er.textContent='';$('#wbtn').disabled=true;$('#wbtn').textContent='存檔中…';
   const r=await api({a:'add',n,z,h,p});
-  $('#wbtn').disabled=false;$('#wbtn').textContent='投進籤筒';
+  $('#wbtn').disabled=false;$('#wbtn').textContent='放進禮物袋';
   if(!r.ok)return er.textContent=msg(r);
-  ls.set('gd-name',n);$('#wf').reset();
-  shake();toast('已投進籤筒，記得你的暗號');refresh();
+  ls.set('gd-name',n);$('#wf').reset();document.activeElement&&document.activeElement.blur();
+  toast('已存好，記得你的暗號');fx('toTop');dropNext=true;refresh();
 };
 
 $('#rmBtn').onclick=async()=>{const b=$('#rmBtn'),er=$('#werr'),n=$('#nm').value.trim(),p=$('#pn').value.trim();
   if(!n||!/^\d{4}$/.test(p))return er.textContent='請在上面填你的名字和 4 位數暗號';
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`確定收回「${n}」的籤？再按一次`;return}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`確定收回「${n}」的願望？再按一次`;return}
   b.dataset.sure='';b.textContent='收回中…';
-  const r=await api({a:'remove',n,p});b.textContent='不想參加了？填上名字和暗號，按這裡收回你的籤';
+  const r=await api({a:'remove',n,p});b.textContent='不想參加了？填上名字和暗號，按這裡收回';
   if(!r.ok)return er.textContent=msg(r);
-  er.textContent='';$('#wf').reset();if(ls.get('gd-name')===n)ls.del('gd-name');toast('已收回「'+n+'」的籤');refresh();
+  er.textContent='';$('#wf').reset();if(ls.get('gd-name')===n)ls.del('gd-name');toast('已收回「'+n+'」的願望');refresh();
 };
 
-/* 看籤 */
+/* 拆禮物 */
+let openNext=false;
 $('#mf').onsubmit=async e=>{e.preventDefault();const er=$('#merr'),n=$('#mname').value,p=$('#mpin').value.trim();
   if(!n)return er.textContent='請選你的名字';
   if(!/^\d{4}$/.test(p))return er.textContent='暗號要是 4 位數字';
   er.textContent='';$('#mbtn').disabled=true;$('#mbtn').textContent='打開中…';
   let r,at,tries=0;
   do{at=info.at;[r]=await Promise.all([api({a:'mine',n,p}),refresh()])}while(r.ok&&info.locked&&at!==info.at&&++tries<3);
-  $('#mbtn').disabled=false;$('#mbtn').textContent='看我的籤';
+  $('#mbtn').disabled=false;$('#mbtn').textContent='拆開我的禮物';
   if(!r.ok)return er.textContent=msg(r);
-  $('#mpin').value='';ls.set('gd-name',n);ls.set('gd-slip',JSON.stringify({n,z:r.z,h:r.h,api:API,at}));showSlip();
+  $('#mpin').value='';document.activeElement&&document.activeElement.blur();
+  ls.set('gd-name',n);ls.set('gd-slip',JSON.stringify({n,z:r.z,h:r.h,api:API,at}));slipKey='';openNext=true;showSlip();
 };
+const BOX='<svg class="box" viewBox="0 0 210 128" aria-hidden="true"><ellipse cx="105" cy="122" rx="92" ry="6" fill="#dfe7e0"/><rect x="28" y="38" width="154" height="84" rx="5" fill="#c5282e"/><path d="M136 38h41a5 5 0 0 1 5 5v74a5 5 0 0 1-5 5h-41z" fill="#a51d23"/><path d="M28 38h154v13H28z" fill="#7f1218"/><rect x="93" y="38" width="24" height="84" fill="#f0c25a"/><path d="M93 38h24v13H93z" fill="#b98a2a"/><g class="lid" style="transform-origin:105px 30px"><rect x="20" y="16" width="170" height="28" rx="5" fill="#dd3b40"/><path d="M140 16h45a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5h-45z" fill="#c5282e"/><rect x="93" y="16" width="24" height="28" fill="#f0c25a"/><path d="M105 16C78 18 70 4 78-4S102 0 105 16C108 0 124-12 132-4S132 18 105 16Z" fill="#f0c25a"/><circle cx="105" cy="13" r="6" fill="#d9a93c"/></g></svg>';
 function showSlip(){let o=null;try{o=JSON.parse(ls.get('gd-slip'))}catch(e){}
-  if(!o||o.api!==API||o.at!==info.at||!info.names.includes(o.n)||(pickName&&$('#mname').value!==o.n)){$('#mine').innerHTML='';return}
-  $('#mine').innerHTML=`<div class="slip" role="region" aria-label="你抽到的籤"><div class="mute" style="margin-bottom:8px">${esc(o.n)} 要準備的禮物</div><div class="z">${esc(o.z)}</div><div class="h">提示：${esc(o.h)}</div></div>
-  <p class="mute" style="text-align:center;margin-top:12px">是誰的籤，交換那天才揭曉。這支籤已記在這支手機上。</p>`;
+  if(!o||o.api!==API||o.at!==info.at||!info.names.includes(o.n)||(pickName&&$('#mname').value!==o.n)){if(slipKey!=='-'){slipKey='-';$('#mine').innerHTML=''}return}
+  const key=JSON.stringify(o);if(key===slipKey)return;slipKey=key;
+  $('#mine').innerHTML=`<div class="slip${openNext?' open':''}" role="region" aria-label="你抽到的禮物"><div class="tag"><div><span class="mute">${esc(o.n)} 要準備的禮物</span><p class="z${o.z.length>5?' long':''}">${esc(o.z)}</p><p class="h" style="margin:0">提示：${esc(o.h)}</p></div></div>${BOX}</div>
+  <p class="mute" style="text-align:center;margin-top:14px">是誰的願望，交換那天才揭曉。這份願望已記在這支手機上。</p>`;
+  if(openNext){openNext=false;fx('into','#mine .slip')}
 }
 
-/* 揭曉 */
+/* 揭曉：先把完整結果放上頁面，再播特效 */
 async function loadResult(){if(rowsBusy)return;rowsBusy=true;const at=info.at,r=await api({a:'result'});rowsBusy=false;
   if(!info.revealed)return;if(!r.ok||at!==info.at){soon(()=>{if(info.revealed&&rowsAt!==info.at)loadResult()});return}
-  rowsAt=at;$('#rows').innerHTML=r.pairs.map(x=>`<div class="row">${esc(x.a)} 抽到 <b>${esc(x.b)}</b> 的籤：${esc(x.z)}（${esc(x.h)}）</div>`).join('')}
+  rowsAt=at;lastPairs=r.pairs;const me=ls.get('gd-name');
+  $('#rows').innerHTML=r.pairs.map(x=>`<div class="row"${me&&x.a===me?' data-me="你要送的"':me&&x.b===me?' data-me="要送你的"':''}><span class="who"><i>${esc(x.a)}</i> 抽到 <b>${esc(x.b)}</b> 的願望<span class="off">：</span></span><span class="z">${esc(x.z)}</span><span class="hp">（${esc(x.h)}）</span></div>`).join('');
+  $('#replay').hidden=false;
+  if(ls.get('gd-seen')!==String(at)){ls.set('gd-seen',String(at));fx('show',r.pairs)}}
+$('#replay').onclick=()=>{if(lastPairs)fx('show',lastPairs,true)};
+
 /* 主辦人 */
-const ACT={lock:['開始抽籤','開始後就不能再加人或改籤'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','馬上重抽一次，原本的結果作廢，大家要重新看自己的籤'],reset:['全部清空','所有籤都會刪掉，沒辦法復原']};
+const ACT={lock:['開始抽籤','開始後就不能再加人或修改'],reveal:['揭曉','所有人都會看到誰抽到誰'],redraw:['重新抽籤','馬上重抽一次，原本的結果作廢，大家要重新拆禮物'],reset:['全部清空','所有願望都會刪掉，沒辦法復原']};
 ls.del('gd-admin');
 $('#af').onsubmit=e=>{e.preventDefault();$('#ak').blur()};
 $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,er=$('#aerr'),k=$('#ak').value;
@@ -224,14 +308,83 @@ $('#af').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)re
   if(!r.ok)return er.textContent=msg(r);
   er.textContent='';$('#ak').value='';
   if(act==='reset'){ls.del('gd-slip');ls.del('gd-name');$('#wf').reset()}
-  if(act==='lock'||act==='redraw')shake();
   toast(ACT[act][0]+'完成');await refresh();
+  if(act==='lock'||act==='redraw'){fx('toTop');fx('shake')}
 };
 
-pot(6);
-if(API.indexOf('script.google.com')<0){$('#status').textContent='還沒設定存檔網址'}
-else{refresh();setInterval(()=>{if(!document.hidden)refresh()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})}
+/*START*/
+refresh();setInterval(()=>{if(!document.hidden)refresh()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }
+</script>
+
+<script>
+/* 特效：和存檔、抽籤完全分開 */
+(()=>{
+const $=s=>document.querySelector(s),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C=[['#fff3d9','#dd3b40'],['#f0c25a','#1d6b4d'],['#2f8a63','#fff3d9'],['#dd3b40','#f0c25a'],['#9fd0dc','#c5282e']];
+/* 中心 x、底部 y、寬、高、角度；前面的在前排 */
+const G=[[600,130,42,40,-3],[569,128,34,36,-14],[632,128,34,38,12],[584,100,36,32,-8],[619,101,36,34,8],[553,106,27,25,-24],[648,106,27,27,22],[601,73,34,30,4],[573,76,25,23,-16],[630,75,27,25,14]];
+const gift=([x,b,w,h,r],i,drop)=>{const [c,k]=C[i%C.length],t=b-h,m=w*.17;return`<g${drop?' class="drop"':''}><g transform="rotate(${r} ${x} ${b})"><rect x="${x-w/2}" y="${t}" width="${w}" height="${h+14}" rx="3" fill="${c}"/><rect x="${x+w*.2}" y="${t}" width="${w*.3}" height="${h+14}" rx="3" fill="#000" opacity=".12"/><rect x="${x-m/2}" y="${t}" width="${m}" height="${h+14}" fill="${k}"/><path d="M${x} ${t}c-${w*.36} 3-${w*.4}-${w*.3}-${w*.2}-${w*.28}s${w*.2} ${w*.14} ${w*.2} ${w*.28}c0-${w*.14} 0-${w*.24} ${w*.2}-${w*.28}s${w*.16} ${w*.31}-${w*.2} ${w*.28}z" fill="${k}"/></g></g>`};
+const tree=(x,b,h,c,s)=>{const w=h*.62,t=(k,y,q)=>`<path d="M${x-w*q/2} ${b-h*y}L${x} ${b-h*(y+k)}L${x+w*q/2} ${b-h*y}Z" fill="${c}"/>`+(s?`<path d="M${x-w*q*.2} ${b-h*(y+k*.6)}L${x} ${b-h*(y+k)}L${x+w*q*.2} ${b-h*(y+k*.6)}Q${x+w*q*.08} ${b-h*(y+k*.52)} ${x} ${b-h*(y+k*.6)}T${x-w*q*.2} ${b-h*(y+k*.6)}Z" fill="#eef4f0"/>`:'');return`<rect x="${x-h*.04}" y="${b-h*.12}" width="${h*.08}" height="${h*.14}" fill="#072219"/>`+t(.42,.08,1)+t(.4,.32,.8)+t(.42,.58,.56)};
+const far=[20,95,170,250,330,395,455,745,805,870,950,1030,1110,1180],near=[[60,208,150],[210,214,170],[372,212,138],[478,216,112],[722,216,120],[836,212,150],[1000,214,176],[1140,208,146]];
+const back=`<path d="M0 176Q180 132 400 168T820 160T1200 170V250H0Z" fill="#124835"/>`+far.map((x,i)=>tree(x,186-(i%3)*5,72+(i%4)*13,'#175540')).join('')
+  +`<path d="M0 208Q220 178 460 206T900 200T1200 206V250H0Z" fill="#dbe7e0"/>`+near.map(([x,b,h])=>tree(x,b,h,'#1f6e50',1)).join('')+`<path d="M0 226Q300 196 600 218T1200 220V252H0Z" fill="#fbfaf6"/>`;
+const star=(x,y,R)=>[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.45:R;return(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L');
+const GFX={
+  sack(n,drop){
+    const k=Math.min(n,G.length);let g='';for(let i=k-1;i>=0;i--)g+=gift(G[i],i,drop&&i===k-1);
+    $('#scene').innerHTML=back+`<g id="sack"${drop?' class="squash"':''}><ellipse cx="600" cy="236" rx="96" ry="9" fill="#cddad2"/>
+    <ellipse cx="600" cy="116" rx="50" ry="14" fill="#6e1015"/>
+    <path d="M560 128V84q0-15 13-15t13 13" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" transform="rotate(-16 560 128)"/><path d="M560 128V84q0-15 13-15t13 13" fill="none" stroke="#dd3b40" stroke-width="8" stroke-dasharray="7 9" transform="rotate(-16 560 128)"/>
+    ${g}
+    <path d="M550 118C530 140 511 172 514 204c2 25 30 33 86 33s84-8 86-33c3-32-16-64-36-86q-50 24-100 0Z" fill="#c5282e"/>
+    <path d="M650 118c20 22 39 54 36 86-2 25-30 33-86 33 40-12 62-48 50-119Z" fill="#a51d23"/>
+    <path d="M536 150c-10 20-14 38-12 54" fill="none" stroke="#e4595d" stroke-width="5" stroke-linecap="round"/>
+    <path d="M572 134q-6 14-4 26M600 138v14M630 134q5 12 4 24" fill="none" stroke="#8d161c" stroke-width="3" stroke-linecap="round"/>
+    <path d="M${star(600,190,23)}Z" fill="#f0c25a" stroke="#f0c25a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M551 116q49 27 98 0" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round"/><path d="M556 124q44 20 88 0" fill="none" stroke="#dfe7e2" stroke-width="4" stroke-linecap="round"/></g>`;
+    if(drop&&!calm())setTimeout(()=>GFX.sack(n,false),1100);
+  },
+  shake(){const s=$('#sack');if(!s)return;s.removeAttribute('class');s.getBoundingClientRect();s.setAttribute('class','shake')},
+  toTop(){scrollTo({top:0,behavior:calm()?'auto':'smooth'})},
+  into(q){const e=$(q);e&&e.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'})},
+  closeShow(){GFX._close&&GFX._close()},
+  show(pairs,force){
+    if(!pairs.length||GFX._close||(calm()&&!force))return;
+    const N=pairs.length,per=N<=8?2300:N<=16?1700:1200,prev=document.activeElement,root=document.documentElement,ov=root.style.overflow;
+    const el=(t,c,x)=>{const d=document.createElement(t);if(c)d.className=c;if(x!==undefined)d.textContent=x;return d};
+    const box=el('div','show');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','揭曉');
+    const cv=el('canvas'),num=el('div','n'),mid=el('div'),skip=el('button','skip','直接看全部');skip.type='button';mid.style.cssText='position:relative;z-index:1;width:100%;display:grid;justify-items:center';
+    box.append(cv,num,mid,skip);
+    const conf=confetti(cv);let i=-1,timer,done=false;
+    const close=()=>{if(done)return;done=true;clearTimeout(timer);conf.stop();box.remove();root.style.overflow=ov;removeEventListener('keydown',key);GFX._close=null;
+      const s=$('#secRev');if(s&&!s.hidden)s.scrollIntoView({block:'start'});prev&&prev.focus&&prev.isConnected&&prev.focus({preventScroll:true})};
+    const next=()=>{clearTimeout(timer);if(done)return;i++;
+      if(i>=N){num.textContent='';mid.replaceChildren(el('p','big','聖誕快樂！'));skip.textContent='看完整名單';conf.burst(150,.5,.45);timer=setTimeout(close,3200);return}
+      const x=pairs[i],card=el('div','card'),g=el('p','g'),w=el('p','w');g.append(el('b','',x.a),' 的禮物要送給');w.append(el('span','',x.z),x.h);
+      card.append(g,el('p','t',x.b),w);num.textContent=`${i+1} / ${N}`;mid.replaceChildren(card);setTimeout(()=>{if(!done)conf.burst(34,.5,.42)},520);timer=setTimeout(next,per)};
+    const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight'||(e.key===' '&&e.target!==skip)){e.preventDefault();next()}};
+    GFX._close=close;skip.onclick=e=>{e.stopPropagation();close()};box.onclick=next;addEventListener('keydown',key);
+    try{document.body.append(box);root.style.overflow='hidden';skip.focus({preventScroll:true});
+      mid.append(el('p','big','聖誕禮物揭曉'));conf.fit();conf.burst(110,.5,.5);timer=setTimeout(next,1900)}catch(e){close();throw e}
+  }
+};
+function confetti(cv){let P=[],raf=0,W=0,H=0,c=cv.getContext('2d'),last=0;const col=['#dd3b40','#f0c25a','#fff3d9','#58b98a','#9fd0dc'];
+  const fit=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)};
+  const tick=t=>{const dt=Math.min((t-last)/16.7,3);last=t;c.clearRect(0,0,W,H);P=P.filter(p=>p.y<H+20);
+    for(const p of P){p.vy+=.16*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.s*dt;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.scale(1,Math.cos(p.a*1.7));c.fillStyle=p.c;c.fillRect(-p.w/2,-p.w/3,p.w,p.w*.66);c.restore()}
+    raf=P.length?requestAnimationFrame(tick):0;if(!raf)c.clearRect(0,0,W,H)};
+  return{fit,stop(){cancelAnimationFrame(raf);P=[]},burst(n,x,y){if(calm())return;if(!W||cv.clientWidth!==W||cv.clientHeight!==H)fit();for(let i=0;i<n&&P.length<260;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*(H>600?11:8);P.push({x:W*x,y:H*y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,a:Math.random()*6,s:(Math.random()-.5)*.3,w:7+Math.random()*6,c:col[i%5]})}if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}}}
+window.GFX=GFX;GFX.sack(0,false);
+/* 頁首小雪：看不到頁首或切到別的 App 就停；手機跑不動會自己關掉 */
+(()=>{const cv=$('#snow'),top=$('.top');if(!cv)return;const c=cv.getContext('2d');let W,H,F=[],raf=0,seen=true,last=0,slow=0;
+  const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=top.clientWidth;H=top.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);const n=W<600?34:Math.min(80,Math.round(W/14));F=[...Array(n)].map((_,i)=>({x:Math.random()*W,y:Math.random()*H,r:i%5?1+Math.random()*1.4:2.4+Math.random()*1.4,p:Math.random()*6}));paint(0)};
+  const paint=dt=>{c.clearRect(0,0,W,H);c.fillStyle='#fff';const e=H-34;for(const f of F){f.y+=f.r*.34*dt;f.p+=.012*dt;f.x+=Math.sin(f.p)*.28*dt;if(f.y>e){f.y=-6;f.x=Math.random()*W}c.globalAlpha=Math.min(1,(e-f.y)/50)*.9;if(c.globalAlpha<=0)continue;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}c.globalAlpha=1};
+  const tick=t=>{raf=requestAnimationFrame(tick);const ms=t-last;if(ms<30)return;last=t;if(ms<400){slow=ms>70?slow+1:Math.max(0,slow-.25);if(slow>25){cancelAnimationFrame(raf);raf=-1;return}}paint(Math.min(ms/16.7,4))};
+  const go=()=>{const on=seen&&!document.hidden&&!calm();if(raf===-1)return;if(on&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}else if(!on&&raf){cancelAnimationFrame(raf);raf=0}};
+  fit();let w0=W;addEventListener('resize',()=>{if(top.clientWidth!==w0){w0=top.clientWidth;fit()}});document.addEventListener('visibilitychange',go);
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;go()});io.observe(top)}go()})();
+})();
 </script>
 </body>
 </html>
